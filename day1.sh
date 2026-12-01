@@ -1,4 +1,4 @@
-rm nums parse-lines map increment-count count insert-sorted sort take top3 map-nums ans
+rm nums parse-lines map increment-count count insert-sorted sort sort-desc sort-asc take top3 bot3 map-nums ans
 
 # nums(cs, n)
 #   if cs is nil
@@ -18,8 +18,8 @@ lambda/cs/lambda/n/
     if/eq/car/cs/:%0A/
         if/eq/n/nil/
             @@nums/cdr/cs/nil/
-            cons/n/@@nums/cdr/cs/0/
-    @@nums/cdr/cs/+/mul/n/10/read/car/cs
+            cons/n/@@nums/cdr/cs/nil/
+    @@nums/cdr/cs/+/mul/if/eq/n/nil/0/n/10/read/car/cs
 ' nums
 
 ln -s lambda/s/@@nums/explode/s/0 parse-lines
@@ -58,19 +58,24 @@ lambda/alist/lambda/acc/
 #     return cons(car(alist), insert-sorted(item, cdr(alist)))
 
 ln -s '
-lambda/item/lambda/alist/
+lambda/item/lambda/alist/lambda/sort-fn/
     if/eq/alist/nil/
         cons/item/nil/
-    if/>/+/1/cdr/item/cdr/car/alist/
+    if/@@sort-fn/cdr/item/cdr/car/alist/
         cons/item/alist/
-    cons/car/alist/@@insert-sorted/item/cdr/alist
+    cons/car/alist/@@@insert-sorted/item/cdr/alist/sort-fn/
 ' insert-sorted
 
+#ln -s '>/+/1/cdr/item/cdr/car/alist' sort-desc
+ln -s 'lambda/a/lambda/b/>/+/1/a/b' sort-desc
+
+ln -s 'lambda/a/lambda/b/</a/b' sort-asc
+
 ln -s '
-lambda/alist/lambda/acc/
+lambda/alist/lambda/acc/lambda/sort-fn/
     if/eq/alist/nil/
         acc/
-    @@sort/cdr/alist/@@insert-sorted/car/alist/acc
+    @@@sort/cdr/alist/@@@insert-sorted/car/alist/acc/sort-fn/sort-fn
 ' sort
 
 ln -s '
@@ -84,12 +89,17 @@ lambda/n/lambda/alist/
 
 ln -s '
 lambda/s/
-    @@take/3/@@sort/@@count/@parse-lines/s/nil/nil
+    @@take/3/@@@sort/@@count/@parse-lines/s/nil/nil/sort-desc
 ' top3
 
 ln -s '
 lambda/s/
-    @@map/lambda/x/car/x/@top3/s
+    @@take/3/@@@sort/@@count/@parse-lines/s/nil/nil/sort-asc
+' bot3
+
+ln -s '
+lambda/s/lambda/top-fn/
+    @@map/lambda/x/car/x/@top-fn/s
 ' map-nums
 
 ln -s '
@@ -97,4 +107,5 @@ lambda/s/
     mul/car/s/mul/car/cdr/s/car/cdr/cdr/s
 ' ans
 
-{ cat >&3; cat <&3; } 3<> '@ans/@map-nums/in'
+#{ cat >&3; cat <&3; } 3<> @ans/@@map-nums/in/top3
+{ cat >&3; cat <&3; } 3<> @ans/@@map-nums/in/bot3

@@ -1,4 +1,6 @@
-cat | sed 's/^/r/' | sed -E '
+#!/usr/bin/sed -Ef
+s/^/r/
+
 :a
 s/^(z*)r(.*)r/\1zzzzzzr\2/;ta
 s/^(z*)o(.*)o/\1zzzzzzo\2/;ta
@@ -36,4 +38,30 @@ s/^(z*)y(.*)g/\1zg\2/;ta
 s/^(z*)g(.*)b/\1zb\2/;ta
 s/^(z*)b(.*)v/\1zv\2/;ta
 s/^(z*)v(.*)r/\1zr\2/;ta
-' | tr -cd 'z' | wc -c
+
+s/[^z]//g
+
+:group
+s/z{10}/q/
+s/q{10}/h/
+s/h{10}/t/
+tgroup
+
+s/^(t*)(h*)(q*)(z*)$/\1,\2,\3,\4/
+
+:zero
+s/(^|,)(,|$)/\10\2/
+tzero
+
+s/[thqz]/1/g
+s/1{9}/9/g
+s/1{8}/8/g
+s/1{7}/7/g
+s/1{6}/6/g
+s/1{5}/5/g
+s/1{4}/4/g
+s/1{3}/3/g
+s/1{2}/2/g
+
+s/,//g
+s/^0+(.)/\1/
